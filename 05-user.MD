@@ -1,0 +1,54 @@
+# User
+
+The User service handles registration and login data.
+
+## Install Node.js
+
+```shell
+dnf module disable nodejs -y
+dnf module enable nodejs:20 -y
+dnf install nodejs -y
+```
+
+## Download the application
+
+```shell
+useradd --system --home /app --shell /sbin/nologin user
+mkdir /app
+curl -L -o /tmp/user.zip \
+  https://raw.githubusercontent.com/DevSecopsWithAWS-26S1/ibm-roboshop-setup/main/downloads/user-v3.zip
+cd /app
+unzip -o /tmp/user.zip
+npm install
+```
+
+## Register the service
+
+```shell
+vim /etc/systemd/system/user.service
+```
+
+```ini
+[Unit]
+Description=User Service
+
+[Service]
+User=user
+Environment=MONGO=true
+Environment=REDIS_URL='redis://<REDIS-SERVER-IP>:6379'
+Environment=MONGO_URL="mongodb://<MONGODB-SERVER-IP>:27017/users"
+ExecStart=/bin/node /app/server.js
+SyslogIdentifier=user
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Replace both server placeholders:
+
+```shell
+systemctl daemon-reload
+systemctl enable user
+systemctl start user
+systemctl status user
+```
