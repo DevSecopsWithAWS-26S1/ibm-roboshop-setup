@@ -67,3 +67,7 @@ mysql -h <MYSQL-SERVER-IP> -uroot -pRoboShop@1 < /app/db/master-data.sql
 systemctl restart shipping
 systemctl status shipping
 ```
+
+## Build and dependencies
+
+Shipping uses Java and Maven. Maven reads `pom.xml` for project settings and dependencies; run `mvn clean package` from `/app` to resolve dependencies, compile the code, and create `target/shipping-1.0.jar`. The setup commands then move the JAR to `/app/shipping.jar`, which systemd starts with Java.

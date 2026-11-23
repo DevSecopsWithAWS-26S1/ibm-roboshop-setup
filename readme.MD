@@ -1,95 +1,38 @@
-# Roboshop Learning Labs
+# RoboShop
 
-Roboshop is a microservices-based e-commerce lab that runs on Rocky Linux 9 or RHEL 9. This repository provides infrastructure-independent setup guides, application packages, and a repeatable deployment sequence for training environments.
+RoboShop is a sample online shop made up of small services. Each service runs independently and communicates with the other services it needs. This repository contains setup guides for deploying the services on Rocky Linux 9 or RHEL 9.
 
 ## Architecture
 
-This lab implements a microservices-based application. A production deployment should additionally isolate traffic entry, delivery, operations, and failure-handling concerns.
-
-- **Delivery:** CI/CD builds, tests, and deploys versioned application artifacts.
-- **Traffic:** DNS and a CDN deliver and accelerate public traffic.
-- **Entry:** A load balancer distributes traffic; Nginx provides the reverse-proxy and static-content layer.
-- **Services:** API-backed application services are independently deployed and scaled.
-- **Data:** Databases and caches hold persistent and short-lived state.
-- **Asynchronous work:** Queues decouple resource-intensive or long-running work from requests.
-- **Search:** A full-text search service provides search capabilities where required.
-- **Operations:** Centralized logs, metrics, dashboards, and alerts support monitoring and incident response.
+The browser connects to the Nginx frontend. Nginx serves the web pages and forwards API requests to the corresponding application service. The services use MongoDB, Redis, and MySQL for data, and RabbitMQ to pass payment events to Dispatch.
 
 ```mermaid
 flowchart LR
-    developer["Developer"]
-    cicd["CI/CD pipeline"]
-    dns["DNS"]
-    cdn["Content delivery network"]
-    lb["Load balancer"]
-    proxy["Nginx reverse proxy"]
+    browser["Browser"]
+    nginx["Nginx frontend :80"]
 
-    api["API services"]
-    workers["Background workers"]
-    search["Full-text search"]
-
-    database["Databases"]
-    cache["Distributed cache"]
-    queue["Message queue"]
-
-    monitoring["Metrics and logs"]
-    alerts["Alerting"]
-
-    developer -->|Commit and release| cicd
-    cicd -->|Build and deploy| api
-    cicd -->|Deploy static assets| cdn
-    cicd -->|Deploy workers| workers
-
-    dns --> cdn
-    dns --> lb
-    cdn --> proxy
-    lb --> proxy
-    proxy -->|HTTP APIs| api
-
-    api --> database
-    api --> cache
-    api -->|Search requests| search
-    api -->|Long-running jobs| queue
-    queue --> workers
-
-    api --> monitoring
-    workers --> monitoring
-    database --> monitoring
-    monitoring --> alerts
-```
-
-The production pattern above is a reference target. This repository's current lab topology uses Nginx directly and replaces CDN, load balancing, CI/CD, search, centralized observability, and alerting with operator-managed or omitted components.
-
-```mermaid
-flowchart LR
-    subgraph edge["Traffic entry"]
-        browser["Browser"]
-        nginx["Nginx<br/>Reverse proxy :80"]
-    end
-
-    subgraph apps["Application services"]
+    subgraph applications["Application services"]
         catalogue["Catalogue<br/>Node.js :8080"]
         user["User<br/>Node.js :8080"]
         cart["Cart<br/>Node.js :8080"]
         shipping["Shipping<br/>Java :8080"]
         payment["Payment<br/>Python / uWSGI :8080"]
-        dispatch["Dispatch<br/>Go consumer"]
+        dispatch["Dispatch<br/>Go worker"]
     end
 
-    subgraph data["Data and messaging"]
-        mongodb["MongoDB<br/>Catalogues and users :27017"]
-        redis["Redis<br/>Sessions and cache :6379"]
-        mysql["MySQL<br/>Shipping data :3306"]
-        rabbitmq["RabbitMQ<br/>AMQP broker :5672"]
+    subgraph data["Data services"]
+        mongodb["MongoDB :27017"]
+        redis["Redis :6379"]
+        mysql["MySQL :3306"]
+        rabbitmq["RabbitMQ :5672"]
     end
 
-    browser -->|HTTP / API| nginx
-    nginx -->|/api/catalogue| catalogue
-    nginx -->|/api/user| user
-    nginx -->|/api/cart| cart
-    nginx -->|/api/shipping| shipping
-    nginx -->|/api/payment| payment
-
+    browser --> nginx
+    nginx --> catalogue
+    nginx --> user
+    nginx --> cart
+    nginx --> shipping
+    nginx --> payment
     catalogue --> mongodb
     user --> mongodb
     user --> redis
@@ -99,56 +42,57 @@ flowchart LR
     shipping --> mysql
     payment --> cart
     payment --> user
-    payment -->|Publish order event| rabbitmq
+    payment -->|Publish payment event| rabbitmq
     dispatch -->|Consume order event| rabbitmq
 ```
 
-The communication model is mostly synchronous HTTP between services, with RabbitMQ providing asynchronous payment-to-dispatch communication.
+The diagram below is the repository's RoboShop architecture reference:
 
-![Reference architecture export](roboshop.jpg)
+![RoboShop architecture](roboshop.jpg)
 
-## Component reference
+## Services and servers
 
-| Tier | Component | Runtime | Responsibility | Default port |
-|---|---|---|---|---|
-| Presentation | Nginx | RHEL package | Static content and API reverse proxy | 80 |
-| Application | Catalogue | Node.js 20 | Product catalogue | 8080 |
-| Application | User | Node.js 20 | Registration and login | 8080 |
-| Application | Cart | Node.js 20 | Shopping cart and Redis-backed state | 8080 |
-| Application | Shipping | Java / Maven | Shipping cost calculation | 8080 |
-| Application | Payment | Python / uWSGI | Payment orchestration | 8080 |
-| Application | Dispatch | Go | RabbitMQ order consumer | - |
-| Data | MongoDB | MongoDB 7 | Catalogue and user persistence | 27017 |
-| Data | Redis | Redis 7 | Session state and cache | 6379 |
-| Data | MySQL | MySQL | Shipping and location data | 3306 |
-| Messaging | RabbitMQ | Erlang / RabbitMQ | Payment event messaging | 5672 |
+Each row describes the job of the service running on that server. In a lab deployment, use one server per component and replace the placeholders in the setup guides with the servers' private IP addresses.
 
-## Production readiness map
-
-The following component map is based on the production web-application patterns described in [10 Essential Components of a Production Web Application](https://bytebytego.com/guides/10-essential-components-of-a-production-web-application/).
-
-| Production concern | Current lab implementation | Production recommendation |
+| Server / service | Language or technology | What it does |
 |---|---|---|
-| CI/CD | Manual package download and service setup | Automated build, test, image/package, and deployment pipeline |
-| DNS | Direct IP or host entry | DNS with health-aware failover |
-| Load balancing | None; one Nginx instance | DNS or a managed load balancer with multiple Nginx/application instances |
-| CDN | None | CDN for static assets and regional content delivery |
-| API services | Independent systemd services | Container or VM autoscaling, health checks, and private service discovery |
-| Databases and cache | MongoDB, MySQL, and Redis | Managed or replicated stores with backups, encryption, and failover |
-| Job queue | RabbitMQ | Durable queues with retry, dead-letter, and back-pressure policies |
-| Search | Not implemented | Elasticsearch or an equivalent service when catalogue search is required |
-| Monitoring | systemd and journal logs | Prometheus/Grafana or managed metrics, structured logs, and distributed tracing |
-| Alerting | None | Pager or chat alerts based on service-level objectives and error budgets |
+| Frontend | HTML, CSS, JavaScript, Nginx | Serves the shop website and routes `/api` requests to the application services. |
+| Catalogue | Node.js | Returns product information stored in MongoDB. |
+| User | Node.js | Handles customer registration and login, using MongoDB and Redis. |
+| Cart | Node.js | Stores active shopping carts in Redis and gets product details from Catalogue. |
+| Shipping | Java | Calculates shipping costs using Cart and shipping data in MySQL. |
+| Payment | Python, uWSGI | Coordinates payment requests and publishes completed payment events to RabbitMQ. |
+| Dispatch | Go | Runs as a background worker and consumes order events from RabbitMQ. |
+| MongoDB | MongoDB server | Stores catalogue and user documents. |
+| Redis | Redis server | Provides fast in-memory storage for cart and user session data. |
+| MySQL | MySQL server | Stores shipping, city, and country data. |
+| RabbitMQ | RabbitMQ message broker | Queues payment events so Dispatch can process them asynchronously. |
 
-## Deployment topology
+### Development languages in one line
 
-Use one Rocky Linux 9 or RHEL 9 virtual machine per component for a clear lab topology. Components may share a VM only for a local or resource-constrained training environment.
+- **HTML** describes the structure and content of the frontend pages.
+- **CSS** controls the visual styling and layout of those pages.
+- **JavaScript** adds browser interactions and also runs the Catalogue, User, and Cart services on Node.js.
+- **Java** is a compiled, JVM-based language used here for the Shipping service.
+- **Python** is an interpreted language used here for the Payment service.
+- **Go** is a compiled language used here for the Dispatch worker.
+- **Erlang** is the language used to implement RabbitMQ; RoboShop services communicate with it through the message-broker protocol rather than Erlang code.
 
-1. Deploy data and broker services first.
-2. Deploy application services that consume data services.
-3. Deploy Nginx last and configure it with the private IP addresses of the application services.
+## Service dependencies
+
+| Service | Depends on |
+|---|---|
+| Frontend | Catalogue, User, Cart, Shipping, Payment |
+| Catalogue | MongoDB |
+| User | MongoDB, Redis |
+| Cart | Redis, Catalogue |
+| Shipping | Cart, MySQL |
+| Payment | Cart, User, RabbitMQ |
+| Dispatch | RabbitMQ |
 
 ## Deployment order
+
+Prepare data and messaging services first, then the services that use them, and install the frontend last:
 
 1. [MongoDB](01-mongodb.MD)
 2. [Redis](04-redis.MD)
@@ -160,38 +104,29 @@ Use one Rocky Linux 9 or RHEL 9 virtual machine per component for a clear lab to
 8. [Shipping](08-shipping.MD)
 9. [Payment](10-payment.MD)
 10. [Dispatch](11-dispatch.MD)
-11. [Nginx frontend](03-frontend.MD)
+11. [Frontend](03-frontend.MD)
 
-## Verified service dependencies
+## Requirements and setup notes
 
-| Service | Dependencies |
-|---|---|
-| Frontend | Catalogue, User, Cart, Shipping, Payment |
-| Catalogue | MongoDB |
-| User | MongoDB, Redis |
-| Cart | Redis, Catalogue |
-| Shipping | Cart, MySQL |
-| Payment | Cart, User, RabbitMQ |
-| Dispatch | RabbitMQ |
+- Use Rocky Linux 9 or RHEL 9 servers with network access to one another.
+- Have root or `sudo` access, and install the tools listed in each component guide.
+- Allow the required ports between the relevant servers: HTTP 80, application APIs 8080, MongoDB 27017, Redis 6379, MySQL 3306, and RabbitMQ AMQP 5672.
+- Record each server's private IP and replace the matching `<...-SERVER-IP>` placeholders in the guides.
+- The example RabbitMQ and MySQL credentials in the guides are for lab use only; change them before using a shared environment.
+- The application archives are in [`downloads/`](downloads/); the setup guides download the corresponding archive directly from the repository.
 
-The dependency map is based on the environment variables and runtime calls in the application service code.
+## Application build and dependency files
 
-## Prerequisites
+The source archives contain the dependency files listed below. Run the commands from the extracted application directory. npm and pip install runtime dependencies; Go compiles an executable, while Maven packages the Java service as a JAR.
 
-- Rocky Linux or RHEL 9
-- Network access between component servers
-- `root` or `sudo` access
-- `dnf`, `curl`, and `unzip`
-- Open the required application and database ports in the firewall
+| Service | Tool and dependency file | Build / preparation |
+|---|---|---|
+| Catalogue | npm reads `package.json`. | Run `npm install` to install Node.js packages, then start `server.js` with Node.js. |
+| User | npm reads `package.json`. | Run `npm install` to install Node.js packages, then start `server.js` with Node.js. |
+| Cart | npm reads `package.json`. | Run `npm install` to install Node.js packages, then start `server.js` with Node.js. |
+| Shipping | Maven reads `pom.xml` for project settings and Java dependencies. | Run `mvn clean package`; Maven compiles the service and creates `target/shipping-1.0.jar`, which runs with Java. |
+| Payment | pip reads `requirements.txt` for Python packages. | Run `pip3 install -r requirements.txt`; uWSGI starts the service using `payment.ini`. There is no separate compile step. |
+| Dispatch | Go uses `main.go` and its imported packages; the archive does not include `go.mod`. | Run `go mod init dispatch` to create the module file, resolve the imports with `go mod tidy`, then run `go build` to create the `dispatch` executable. |
+| Frontend | Static HTML, CSS, JavaScript, and image files; no package manifest or build tool is included. | No compile step is needed; extract the archive into Nginx's web root as shown in the [Frontend guide](03-frontend.MD). |
 
-## Before you begin
-
-- Record the private IP address of every server.
-- Replace placeholders such as `<CART-SERVER-IP>` before starting a service.
-- Do not use the sample passwords in a public or production environment.
-- Confirm service status with `systemctl status <service-name>`.
-- Review application logs with `journalctl -u <service-name> -f`.
-
-## Downloads
-
-Application archives are stored in this repository under [`downloads/`](downloads/). The setup guides download them directly from GitHub, so there is no dependency on an S3 bucket.
+These are application preparation/build steps, not deployment commands; service configuration and startup are covered in each linked setup guide.

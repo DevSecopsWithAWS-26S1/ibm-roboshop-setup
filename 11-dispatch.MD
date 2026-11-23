@@ -18,7 +18,7 @@ curl -L -o /tmp/dispatch.zip \
 cd /app
 unzip -o /tmp/dispatch.zip
 go mod init dispatch
-go get
+go mod tidy
 go build
 ```
 
@@ -52,3 +52,7 @@ systemctl enable dispatch
 systemctl start dispatch
 systemctl status dispatch
 ```
+
+## Build and dependencies
+
+Dispatch uses the Go toolchain and its source file `main.go`. The archive does not include a `go.mod` dependency file, so `go mod init dispatch` creates the Go module, `go mod tidy` resolves imports and writes the dependency files, and `go build` compiles the service into the `dispatch` executable that systemd runs.

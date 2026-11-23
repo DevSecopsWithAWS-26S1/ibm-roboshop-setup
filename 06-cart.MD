@@ -52,3 +52,7 @@ systemctl enable cart
 systemctl start cart
 systemctl status cart
 ```
+
+## Build and dependencies
+
+Cart uses Node.js and npm. The `package.json` file lists its Node.js dependencies; after extracting the archive, run `npm install` in `/app` to install them. This service does not need a separate compile step: systemd runs `/app/server.js` with Node.js.

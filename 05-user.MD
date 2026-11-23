@@ -52,3 +52,7 @@ systemctl enable user
 systemctl start user
 systemctl status user
 ```
+
+## Build and dependencies
+
+User uses Node.js and npm. The `package.json` file lists its Node.js dependencies; after extracting the archive, run `npm install` in `/app` to install them. This service does not need a separate compile step: systemd runs `/app/server.js` with Node.js.

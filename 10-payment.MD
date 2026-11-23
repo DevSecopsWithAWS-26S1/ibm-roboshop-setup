@@ -56,3 +56,7 @@ systemctl enable payment
 systemctl start payment
 systemctl status payment
 ```
+
+## Build and dependencies
+
+Payment uses Python, pip, and uWSGI. The `requirements.txt` file lists the Python dependencies; run `pip3 install -r requirements.txt` from `/app` to install them. There is no separate compile step: uWSGI starts the service using the settings in `payment.ini`.
