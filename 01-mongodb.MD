@@ -5,7 +5,7 @@ MongoDB stores application data as JSON-style documents in collections.
 ## Create the repository
 
 ```shell
-vim /etc/yum.repos.d/mongo.repo
+vi /etc/yum.repos.d/mongo.repo
 ```
 
 ```ini
@@ -29,7 +29,7 @@ systemctl start mongod
 Open `/etc/mongod.conf`:
 
 ```shell
-vim /etc/mongod.conf
+vi /etc/mongod.conf
 ```
 
 Change the listen address from `127.0.0.1` to `0.0.0.0`, then restart MongoDB:
