@@ -13,8 +13,8 @@ dnf install golang -y
 ```shell
 useradd --system --home /app --shell /sbin/nologin dispatch
 mkdir /app
-curl -L -o /tmp/dispatch.zip \
-  https://raw.githubusercontent.com/DevSecopsWithAWS-26S1/ibm-roboshop-setup/main/downloads/dispatch-v3.zip
+curl -fL -o /tmp/dispatch.zip \
+  https://github.com/DevSecopsWithAWS-26S1/ibm-roboshop-setup/blob/master/downloads/dispatch-v3.zip?raw=true
 cd /app
 unzip -o /tmp/dispatch.zip
 go mod init dispatch
