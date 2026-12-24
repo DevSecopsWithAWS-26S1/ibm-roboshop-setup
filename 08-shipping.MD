@@ -13,8 +13,8 @@ dnf install maven -y
 ```shell
 useradd --system --home /app --shell /sbin/nologin shipping
 mkdir /app
-curl -L -o /tmp/shipping.zip \
-  https://raw.githubusercontent.com/DevSecopsWithAWS-26S1/ibm-roboshop-setup/main/downloads/shipping-v3.zip
+curl -fL -o /tmp/shipping.zip \
+  https://github.com/DevSecopsWithAWS-26S1/ibm-roboshop-setup/blob/master/downloads/shipping-v3.zip?raw=true
 cd /app
 unzip -o /tmp/shipping.zip
 mvn clean package
@@ -24,7 +24,7 @@ mv target/shipping-1.0.jar shipping.jar
 ## Register the service
 
 ```shell
-vim /etc/systemd/system/shipping.service
+vi /etc/systemd/system/shipping.service
 ```
 
 ```ini
