@@ -27,7 +27,7 @@ unzip -o /tmp/frontend.zip
 ## Configure API routes
 
 ```shell
-vim /etc/nginx/nginx.conf
+vi /etc/nginx/nginx.conf
 ```
 
 Use this configuration:
@@ -80,3 +80,21 @@ nginx -t
 systemctl restart nginx
 systemctl status nginx
 ```
+
+## Allow Nginx to connect to the backend with SELinux
+
+SELinux may block Nginx from making outbound connections to the API. Check the current setting:
+
+```sh
+getsebool httpd_can_network_connect
+```
+
+If it is off, enable the permission persistently:
+
+```sh
+sudo setsebool -P httpd_can_network_connect 1
+```
+
+`-P` persists the setting across reboots; `1` enables it. Verify the result:
+
+```text
