@@ -31,7 +31,7 @@ npm install
 ## Register the systemd service
 
 ```shell
-vim /etc/systemd/system/catalogue.service
+vi /etc/systemd/system/catalogue.service
 ```
 
 ```ini
@@ -63,7 +63,7 @@ systemctl status catalogue
 Create the MongoDB repository and install the shell:
 
 ```shell
-vim /etc/yum.repos.d/mongo.repo
+vi /etc/yum.repos.d/mongo.repo
 ```
 
 ```ini
