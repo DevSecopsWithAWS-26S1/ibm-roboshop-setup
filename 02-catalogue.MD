@@ -5,6 +5,7 @@ The Catalogue service returns the product list and reads product data from Mongo
 ## Install Node.js
 
 ```shell
+dnf module list nodejs
 dnf module disable nodejs -y
 dnf module enable nodejs:20 -y
 dnf install nodejs -y
