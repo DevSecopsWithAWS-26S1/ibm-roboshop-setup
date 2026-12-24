@@ -18,8 +18,8 @@ Open `http://<FRONTEND-SERVER-IP>` in a browser and confirm the default Nginx pa
 
 ```shell
 rm -rf /usr/share/nginx/html/*
-curl -L -o /tmp/frontend.zip \
-  https://raw.githubusercontent.com/DevSecopsWithAWS-26S1/ibm-roboshop-setup/main/downloads/frontend-v3.zip
+curl -fL -o /tmp/frontend.zip \
+  https://github.com/DevSecopsWithAWS-26S1/ibm-roboshop-setup/blob/master/downloads/frontend-v3.zip?raw=true
 cd /usr/share/nginx/html
 unzip -o /tmp/frontend.zip
 ```
