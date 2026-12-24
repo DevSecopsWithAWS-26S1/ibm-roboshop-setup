@@ -15,8 +15,8 @@ dnf install nodejs -y
 ```shell
 useradd --system --home /app --shell /sbin/nologin user
 mkdir /app
-curl -L -o /tmp/user.zip \
-  https://raw.githubusercontent.com/DevSecopsWithAWS-26S1/ibm-roboshop-setup/main/downloads/user-v3.zip
+curl -fL -o /tmp/user.zip \
+  https://github.com/DevSecopsWithAWS-26S1/ibm-roboshop-setup/blob/master/downloads/user-v3.zip?raw=true
 cd /app
 unzip -o /tmp/user.zip
 npm install
@@ -25,7 +25,7 @@ npm install
 ## Register the service
 
 ```shell
-vim /etc/systemd/system/user.service
+vi /etc/systemd/system/user.service
 ```
 
 ```ini
