@@ -84,6 +84,15 @@ The `mysql` client can connect to a  mysql-server with:
 mysql  -u root -p<password>
 ```
 
+create the root user for remote login 
+
+```sh
+SELECT User, Host FROM mysql.user WHERE User = 'root';
+
+CREATE USER 'root'@'%' IDENTIFIED BY 'RoboShop@1';
+GRANT ALL PRIVILEGES ON *.* TO 'root'@'%' WITH GRANT OPTION;
+```
+
 If the client and server are on the same host, start the client with:
 
 ```sh
@@ -113,3 +122,5 @@ To exit from mysql
 ```sql
 quit
 ```
+
+
