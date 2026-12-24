@@ -21,8 +21,8 @@ mkdir /app
 ## Download and prepare the application
 
 ```shell
-curl -L -o /tmp/catalogue.zip \
-  https://raw.githubusercontent.com/DevSecopsWithAWS-26S1/ibm-roboshop-setup/main/downloads/catalogue-v3.zip
+curl -fL -o /tmp/catalogue.zip \
+  https://github.com/DevSecopsWithAWS-26S1/ibm-roboshop-setup/blob/master/downloads/catalogue-v3.zip?raw=true
 cd /app
 unzip -o /tmp/catalogue.zip
 npm install
