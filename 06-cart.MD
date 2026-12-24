@@ -15,8 +15,8 @@ dnf install nodejs -y
 ```shell
 useradd --system --home /app --shell /sbin/nologin cart
 mkdir /app
-curl -L -o /tmp/cart.zip \
-  https://raw.githubusercontent.com/DevSecopsWithAWS-26S1/ibm-roboshop-setup/main/downloads/cart-v3.zip
+curl -fL -o /tmp/cart.zip \
+  https://github.com/DevSecopsWithAWS-26S1/ibm-roboshop-setup/blob/master/downloads/cart-v3.zip?raw=true
 cd /app
 unzip -o /tmp/cart.zip
 npm install
@@ -25,7 +25,7 @@ npm install
 ## Register the service
 
 ```shell
-vim /etc/systemd/system/cart.service
+vi /etc/systemd/system/cart.service
 ```
 
 ```ini
