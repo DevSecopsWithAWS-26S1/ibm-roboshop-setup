@@ -13,8 +13,8 @@ dnf install python3 gcc python3-devel -y
 ```shell
 useradd --system --home /app --shell /sbin/nologin payment
 mkdir /app
-curl -L -o /tmp/payment.zip \
-  https://raw.githubusercontent.com/DevSecopsWithAWS-26S1/ibm-roboshop-setup/main/downloads/payment-v3.zip
+curl -fL -o /tmp/payment.zip \
+  https://github.com/DevSecopsWithAWS-26S1/ibm-roboshop-setup/blob/master/downloads/payment-v3.zip?raw=true
 cd /app
 unzip -o /tmp/payment.zip
 pip3 install -r requirements.txt
@@ -23,7 +23,7 @@ pip3 install -r requirements.txt
 ## Register the service
 
 ```shell
-vim /etc/systemd/system/payment.service
+vi /etc/systemd/system/payment.service
 ```
 
 ```ini
