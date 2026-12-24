@@ -58,6 +58,7 @@ systemctl enable rabbitmq-server
 systemctl start rabbitmq-server
 ```
 
+RabbitMQ comes with a default username / password as guest/guest. But this user cannot be used to connect. Hence, we need to create one user for the application.
 ## Create the application user
 
 ```shell
