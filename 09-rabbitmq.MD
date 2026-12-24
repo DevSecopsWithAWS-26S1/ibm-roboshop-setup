@@ -5,7 +5,7 @@ RabbitMQ carries payment messages to the Dispatch service.
 ## Configure package repositories
 
 ```shell
-vim /etc/yum.repos.d/rabbitmq.repo
+vi /etc/yum.repos.d/rabbitmq.repo
 ```
 
 ```ini
