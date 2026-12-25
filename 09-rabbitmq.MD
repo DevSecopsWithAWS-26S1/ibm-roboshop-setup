@@ -66,3 +66,11 @@ rabbitmqctl add_user roboshop roboshop123
 rabbitmqctl set_permissions -p / roboshop ".*" ".*" ".*"
 rabbitmqctl list_users
 ```
+
+List queues :
+
+```shell
+sudo rabbitmqctl list_queues
+watch -n 1  'sudo rabbitmqctl list_queues'
+
+```
