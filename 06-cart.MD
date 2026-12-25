@@ -77,7 +77,7 @@ systemctl daemon-reload
 systemctl enable cart
 systemctl start cart
 systemctl status cart
-ss -lntp | grep 8080
+netstat -lntp | grep 8080
 ```
 
 Test local endpoints:

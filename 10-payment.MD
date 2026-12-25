@@ -84,7 +84,7 @@ systemctl daemon-reload
 systemctl enable payment
 systemctl start payment
 systemctl status payment
-ss -lntp | grep 8080
+netstat -lntp | grep 8080
 ```
 
 Test local and dependency endpoints:

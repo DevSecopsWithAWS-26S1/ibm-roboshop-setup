@@ -106,7 +106,7 @@ systemctl daemon-reload
 systemctl enable shipping
 systemctl start shipping
 systemctl status shipping
-ss -lntp | grep 8080
+netstat -lntp | grep 8080
 ```
 
 Verify dependencies:

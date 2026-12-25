@@ -55,7 +55,7 @@ systemctl status redis
 Check the listener:
 
 ```shell
-ss -lntp | grep 6379
+netstat -lntp | grep 6379
 ```
 
 Test Redis locally:

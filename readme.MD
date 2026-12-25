@@ -198,6 +198,7 @@ The same service can use the following concepts in different guides:
 
 - Use Rocky Linux 9 or RHEL 9 servers with network access to one another.
 - Have root or `sudo` access, and install the tools listed in each component guide.
+- Port-check commands in these guides use `netstat`. If it is not installed, add the `net-tools` package with `dnf install net-tools -y`.
 - Allow the required ports between the relevant servers: HTTP 80, application APIs 8080, MongoDB 27017, Redis 6379, MySQL 3306, and RabbitMQ AMQP 5672.
 - Record each server's private IP and replace the matching `<...-SERVER-IP>` placeholders in the guides.
 - The example RabbitMQ and MySQL credentials in the guides are for lab use only; change them before using a shared environment.
