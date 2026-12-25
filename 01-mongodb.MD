@@ -72,7 +72,7 @@ The status should show `active (running)` and a recent start time. If it does no
 ## Step 4: Confirm the local listener
 
 ```shell
-ss -lntp | grep 27017
+netstat -lntp | grep 27017
 ```
 
 Before the network configuration is changed, MongoDB normally listens only on `127.0.0.1:27017`. It is not yet reachable from Catalogue or User.
@@ -96,7 +96,7 @@ systemctl status mongod
 Confirm the listen state:
 
 ```shell
-ss -lntp | grep 27017
+netstat -lntp | grep 27017
 ```
 
 The listener should now include `0.0.0.0:27017`.
