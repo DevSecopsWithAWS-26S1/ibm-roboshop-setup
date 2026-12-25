@@ -1,10 +1,70 @@
 # RoboShop
 
-RoboShop is a sample online shop made up of small services. Each service runs independently and communicates with the other services it needs. This repository contains setup guides for deploying the services on Rocky Linux 9 or RHEL 9.
+## Purpose of this lab
+
+RoboShop is a training application made from several small services. It resembles a real online shop, but each capability is intentionally deployed separately:
+
+- the **frontend** presents the website;
+- the **application services** implement catalogue, login, cart, shipping, payment, and dispatch functions;
+- the **data services** store or transport the information used by those applications.
+
+This course uses Rocky Linux 9 or RHEL 9 servers. By the end of the lab, students will be able to install Linux packages, manage systemd services, configure network connections, load seed data, and verify communication between components.
+
+## Learning objectives
+
+After completing the lab, you should be able to:
+
+1. explain why a distributed application is divided into services;
+2. identify dependencies before starting deployment;
+3. replace lab placeholders with real private IP addresses;
+4. install and configure Linux packages;
+5. create system users and systemd unit files;
+6. build or prepare application archives;
+7. start, enable, inspect, and stop services;
+8. distinguish application, network, database, and systemd problems;
+9. verify the complete application through a browser.
+
+## What to prepare
+
+Use one server for each component for the clearest lab topology. In a shared environment, use private IP addresses rather than public IPs.
+
+| Component | Recommended server name | Port |
+|---|---|---:|
+| Frontend | `frontend` | 80/TCP |
+| Catalogue | `catalogue` | 8080/TCP |
+| User | `user` | 8080/TCP |
+| Cart | `cart` | 8080/TCP |
+| Shipping | `shipping` | 8080/TCP |
+| Payment | `payment` | 8080/TCP |
+| MongoDB | `mongodb` | 27017/TCP |
+| Redis | `redis` | 6379/TCP |
+| MySQL | `mysql` | 3306/TCP |
+| RabbitMQ | `rabbitmq` | 5672/TCP |
+
+Before starting, record the private IP address of each server:
+
+```text
+frontend:
+catalogue:
+user:
+cart:
+shipping:
+payment:
+mongodb:
+redis:
+mysql:
+rabbitmq:
+```
+
+Throughout the guides, replace placeholders such as `<MONGODB-SERVER-IP>` with the actual private IP. Do not place angle brackets in a live configuration. For example:
+
+```text
+<MONGODB-SERVER-IP>  becomes  10.0.1.20
+```
 
 ## Architecture
 
-The browser connects to the Nginx frontend. Nginx serves the web pages and forwards API requests to the corresponding application service. The services use MongoDB, Redis, and MySQL for data, and RabbitMQ to pass payment events to Dispatch.
+The browser connects to Nginx on the frontend. Nginx serves static files and forwards `/api` requests to the relevant application service. Data services store data or pass asynchronous messages between applications.
 
 ```mermaid
 flowchart LR
@@ -92,7 +152,14 @@ Each row describes the job of the service running on that server. In a lab deplo
 
 ## Deployment order
 
-Prepare data and messaging services first, then the services that use them, and install the frontend last:
+The order matters because a service should not start before an addressable dependency is ready.
+
+1. Prepare MongoDB, Redis, MySQL, and RabbitMQ.
+2. Install application services that depend on the data services.
+3. Install the frontend last so that browser traffic can reach every backend dependency.
+4. Use the browser to test the complete application.
+
+Perform the steps in this sequence:
 
 1. [MongoDB](01-mongodb.MD)
 2. [Redis](04-redis.MD)
@@ -105,6 +172,27 @@ Prepare data and messaging services first, then the services that use them, and 
 9. [Payment](10-payment.MD)
 10. [Dispatch](11-dispatch.MD)
 11. [Frontend](03-frontend.MD)
+
+## How to read each guide
+
+Every component guide follows the same teaching pattern:
+
+1. **Purpose** — why the component is needed.
+2. **Prerequisites** — access, network, and earlier components required.
+3. **Installation** — the package or application setup.
+4. **Configuration** — environment variables or server settings.
+5. **Startup** — systemd commands and service enablement.
+6. **Verification** — commands that prove the component is working.
+7. **Troubleshooting** — the most common reasons for failure.
+
+The same service can use the following concepts in different guides:
+
+- **Package installation** adds software supplied by Linux repositories.
+- **Configuration** tells software how to behave and which other server to use.
+- **A system user** runs a service without a login shell.
+- **systemd** starts services, restarts them automatically, and records their status.
+- **A build** compiles or packages source code. Node.js and Python services need dependency installation rather than compilation.
+- **Port 8080** is an application API port. It is not the same as HTTP port 80.
 
 ## Requirements and setup notes
 
