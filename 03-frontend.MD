@@ -108,7 +108,17 @@ http {
 
         location /images/ {
             expires 5s;
-            try_files $uri /images/placeholder.jpg;
+            try_files $uri /images/placeholder.png;
+        }
+
+        error_page 404 /404.html;
+        location = /404.html {
+            internal;
+        }
+
+        error_page 500 502 503 504 /50x.html;
+        location = /50x.html {
+            internal;
         }
 
         location /api/catalogue/ {
@@ -146,6 +156,10 @@ proxy_pass http://10.0.1.21:8080/;
 ```
 
 The trailing `/` in `proxy_pass` removes the `/api/catalogue/` prefix. For example, `/api/catalogue/products` is forwarded to the Catalogue server as `/products`.
+
+The archive includes `404.html` and `50x.html` at its root. The `error_page` directives use these files for not-found errors and server/upstream errors. The exact-match locations are marked `internal` so visitors cannot request the error templates directly.
+
+The image fallback uses `/images/placeholder.png`, which is the filename included in `frontend-v3.zip`.
 
 ## Step 6: Validate and reload Nginx
 
